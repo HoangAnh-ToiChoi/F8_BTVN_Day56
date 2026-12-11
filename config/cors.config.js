@@ -1,4 +1,7 @@
-const whiteList = ["http://localhost:5173", "https://hoppscotch.io"];
+const whiteList = [
+    "http://localhost:5173",
+    "https://hoppscotch.io, https://f8-btvn-day56.onrender.com/",
+];
 
 const corsOptions = {
     origin: function (origin, callback) {
