@@ -19,7 +19,7 @@ class authService {
 
         if (!isValid) throw Error("Unauthorized", 401);
 
-        await authModel.login(email, password);
+        // await authModel.login(email, password);
 
         const { accessToken } = await this._issueTokens(user);
 
