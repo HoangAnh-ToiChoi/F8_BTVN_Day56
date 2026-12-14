@@ -10,6 +10,7 @@ const router = require("./routes");
 const notFoundHandleer = require("./controllers/notFoundHandler.controller");
 const apiRateLimiter = require("./middlewares/rateLimiter");
 require("./config/database.config");
+require("./queue");
 
 const app = express();
 
