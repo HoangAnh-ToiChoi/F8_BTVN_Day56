@@ -22,6 +22,13 @@ app.use(reponse);
 
 app.use(apiRateLimiter);
 
+router.get("/", (_, res) => {
+    res.json({
+        status: "success",
+        message: "F8 Day 56 Backend API is running!",
+    });
+});
+
 app.use("/api", router);
 
 app.use(notFoundHandleer);
