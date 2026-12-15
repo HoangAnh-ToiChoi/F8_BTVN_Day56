@@ -3,6 +3,7 @@ const authService = require("../services/auth.service");
 class authController {
     async login(req, res) {
         const { email, password } = req.body;
+        console.log(email, password);
         if (!email || !password) {
             const err = new Error("Unauthorized");
             err.status = 401;
