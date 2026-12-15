@@ -10,7 +10,7 @@ const emailService = require("./email.service");
 const queueService = require("./queue.service");
 
 class authService {
-    async login({ email, password }) {
+    async login(email, password) {
         const user = await userModel.findUserByEmail(email);
 
         if (!user) throw Error("Unauthorized", 401);
