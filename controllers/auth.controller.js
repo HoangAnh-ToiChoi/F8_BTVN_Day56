@@ -10,7 +10,7 @@ class authController {
             throw err;
         }
         const data = await authService.login(email, password);
-        res.sussces(data);
+        res.sussces(data, 201);
     }
 
     async register(req, res) {
