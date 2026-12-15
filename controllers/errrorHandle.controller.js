@@ -1,7 +1,9 @@
 const { JsonWebTokenError } = require("jsonwebtoken");
 
 const errorHandle = (error, req, res, next) => {
-    let status;
+    console.error(error);
+
+    let status = error?.status;
 
     if (error instanceof JsonWebTokenError) {
         error = "Unauthorized";
