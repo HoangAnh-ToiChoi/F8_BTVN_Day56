@@ -9,40 +9,37 @@ const revokedTokenModel = require("../models/revokedToken.model");
 const emailService = require("./email.service");
 const queueService = require("./queue.service");
 
+const httpError = (message, status) => {
+    const err = new Error(message);
+    err.status = status;
+    return err;
+};
+
 class authService {
     async login(email, password) {
         const user = await userModel.findUserByEmail(email);
 
-        if (!user) throw Error("Unauthorized", 401);
+        if (!user) throw httpError("Unauthorized", 401);
 
         const isValid = await bcrypt.compare(password, user.password);
 
-        if (!isValid) throw Error("Unauthorized", 401);
+        if (!isValid) throw httpError("Unauthorized", 401);
 
-        // await authModel.login(email, password);
-
-        const { accessToken } = await this._issueTokens(user);
-
-        return {
-            accessToken,
-        };
+        return await this._issueTokens(user);
     }
 
     async register({ email, password }) {
         const hashPasswor = await bcrypt.hash(password, 16);
         const user = await authModel.register(email, hashPasswor);
 
-        const { accessToken } = await this._issueTokens(user);
+        const tokens = await this._issueTokens(user);
 
-        // await emailService.sendVerifyEmail(user);
         await queueService.push({
             type: "sendVerificationEmail",
             payload: JSON.stringify(user),
         });
 
-        return {
-            accessToken,
-        };
+        return tokens;
     }
 
     async refreshToken({ refresh_token }) {
@@ -62,19 +59,18 @@ class authService {
 
     async changePassword(user, { password, newPassword, confirmPassword }) {
         if (newPassword !== confirmPassword)
-            throw Error("Passwords do not match", 401);
+            throw httpError("Passwords do not match", 400);
 
         const data = await userModel.findUserByEmail(user.email);
         const isValid = await bcrypt.compare(password, data.password);
 
-        if (!isValid) throw Error("Password is not correct", 401);
+        if (!isValid) throw httpError("Password is not correct", 400);
 
         if (newPassword === password) {
-            const err = new Error(
+            throw httpError(
                 "New password must not be identical to the current password",
+                400,
             );
-            err.status = 400;
-            throw err;
         }
 
         const hashNewPasswor = await bcrypt.hash(newPassword, 16);
@@ -108,14 +104,14 @@ class authService {
 
     async _issueTokens(user) {
         const payload = {
-            id: user.id,
+            sub: user.id,
             email: user.email,
             exp: Math.floor(Date.now() / 1000) + 60 * 60,
         };
 
         const accessToken = jwt.sign(payload, secretKey);
         const refreshToken = crypto.randomBytes(16).toString("hex");
-        const refreshTtl = new Date(Date.now() + 60 * 60 * 24 * 30 * 1000);
+        const refreshTtl = new Date(Date.now() + 60 * 60 * 24 * 7 * 1000);
 
         await authModel.updateRefreshToken(
             refreshToken,
@@ -123,12 +119,10 @@ class authService {
             user.email,
         );
 
-        const data = {
-            accessToken,
-            refreshToken,
-            refreshTtl,
+        return {
+            access_token: accessToken,
+            refresh_token: refreshToken,
         };
-        return data;
     }
 }
 

@@ -14,16 +14,6 @@ class authModel {
         }
     }
 
-    async login(email, password) {
-        try {
-            const sql = `select id,  email from user where email = ? and password = ?`;
-            const [row] = await pool.execute(sql, [email, password]);
-            return row;
-        } catch (e) {
-            throw e;
-        }
-    }
-
     async changePassword(email, newPassword) {
         const sql = `update user set password = ? where email = ?`;
         const data = await pool.execute(sql, [newPassword, email]);
